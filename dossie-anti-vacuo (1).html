@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dossiê Anti-Vácuo – Recupere clientes que sumiram após o preço</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --green: #25D366;
+      --green-dark: #1aad52;
+      --green-glow: rgba(37,211,102,0.35);
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface2: #181818;
+      --border: #222;
+      --text: #f5f5f5;
+      --muted: #888;
+      --white: #fff;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      background-size: 200px;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.5;
+    }
+
+    /* ── TOP BAR ── */
+    .topbar {
+      background: var(--green);
+      color: #000;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      padding: 8px 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      padding: 48px 24px 0;
+      position: relative;
+      z-index: 1;
+      text-align: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      background: rgba(37,211,102,0.12);
+      border: 1px solid rgba(37,211,102,0.3);
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(26px, 7vw, 34px);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: var(--white);
+      margin-bottom: 20px;
+    }
+
+    h1 em {
+      font-style: normal;
+      color: var(--green);
+    }
+
+    .subhead {
+      font-size: 15px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 36px;
+      font-weight: 400;
+    }
+
+    .subhead strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* ── CHAT MOCK ── */
+    .chat-wrap {
+      padding: 0 24px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .chat-phone {
+      background: #0b1014;
+      border-radius: 20px;
+      border: 1px solid #1f2d24;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(37,211,102,0.08), 0 20px 60px rgba(0,0,0,0.6);
+    }
+
+    .chat-header {
+      background: #1f2d26;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #25D366, #128C7E);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .chat-info { flex: 1; }
+    .chat-name { font-size: 13px; font-weight: 600; color: var(--white); }
+    .chat-status { font-size: 11px; color: var(--green); }
+
+    .chat-body {
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #0b1014;
+    }
+
+    .bubble {
+      max-width: 78%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      position: relative;
+    }
+
+    .bubble-left {
+      background: #1f2d26;
+      color: var(--text);
+      align-self: flex-start;
+      border-bottom-left-radius: 3px;
+    }
+
+    .bubble-right {
+      background: #054d27;
+      color: var(--text);
+      align-self: flex-end;
+      border-bottom-right-radius: 3px;
+    }
+
+    .bubble-right.sent {
+      border: none;
+    }
+
+    .bubble-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      margin-top: 4px;
+    }
+
+    .bubble-time { font-size: 10px; color: rgba(255,255,255,0.4); }
+
+    .ticks { font-size: 12px; }
+    .ticks.blue { color: #53bdeb; }
+    .ticks.gray { color: rgba(255,255,255,0.3); }
+
+    .no-reply {
+      text-align: center;
+      font-size: 10px;
+      color: rgba(255,255,255,0.2);
+      padding: 4px 0 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .chat-divider {
+      text-align: center;
+      margin: 8px 0;
+      position: relative;
+    }
+
+    .chat-divider span {
+      background: rgba(37,211,102,0.12);
+      color: var(--green);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 3px 10px;
+      border-radius: 100px;
+      border: 1px solid rgba(37,211,102,0.25);
+    }
+
+    .bubble-script {
+      background: #054d27;
+      border: 1px solid rgba(37,211,102,0.3);
+    }
+
+    .bubble-response {
+      background: #1f2d26;
+      border: 1px solid rgba(37,211,102,0.2);
+    }
+
+    .pix-bubble {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--green);
+    }
+
+    /* ── CTA SECTION ── */
+    .cta-section {
+      padding: 8px 24px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .price-tag {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    .price-old {
+      font-size: 13px;
+      color: var(--muted);
+      text-decoration: line-through;
+    }
+
+    .price-now {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px;
+      color: var(--muted);
+      display: block;
+    }
+
+    .price-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 38px;
+      font-weight: 800;
+      color: var(--white);
+      line-height: 1;
+    }
+
+    .btn-cta {
+      display: block;
+      width: 100%;
+      background: var(--green);
+      color: #000;
+      font-family: 'Syne', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-align: center;
+      padding: 18px 24px;
+      border-radius: 14px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      animation: pulse-btn 2.2s ease-in-out infinite;
+      box-shadow: 0 0 0 0 var(--green-glow);
+    }
+
+    .btn-cta::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 60%);
+    }
+
+    .btn-cta:hover {
+      background: #2de073;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(37,211,102,0.45);
+    }
+
+    @keyframes pulse-btn {
+      0%   { box-shadow: 0 0 0 0 rgba(37,211,102,0.6); }
+      50%  { box-shadow: 0 0 0 14px rgba(37,211,102,0); }
+      100% { box-shadow: 0 0 0 0 rgba(37,211,102,0); }
+    }
+
+    .btn-sub {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 10px;
+    }
+
+    /* ── SOCIAL PROOF ── */
+    .social-proof {
+      padding: 0 24px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .proof-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .proof-avatars {
+      display: flex;
+    }
+
+    .proof-avatars span {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      margin-left: -8px;
+      background: var(--surface2);
+    }
+
+    .proof-avatars span:first-child { margin-left: 0; }
+
+    .proof-text { font-size: 13px; color: var(--muted); line-height: 1.4; }
+    .proof-text strong { color: var(--white); }
+
+    /* ── BENEFITS ── */
+    .benefits {
+      padding: 0 24px 40px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 16px;
+    }
+
+    .benefit-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .benefit-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .benefit-list li .icon {
+      font-size: 18px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    /* ── GUARANTEE ── */
+    .guarantee {
+      margin: 0 24px 40px;
+      background: linear-gradient(135deg, rgba(37,211,102,0.07) 0%, rgba(0,0,0,0) 100%);
+      border: 1px solid rgba(37,211,102,0.2);
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .shield-icon {
+      font-size: 36px;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .guarantee h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--white);
+      margin-bottom: 8px;
+    }
+
+    .guarantee p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* ── FINAL CTA ── */
+    .final-cta {
+      padding: 0 24px 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 24px;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    footer p {
+      font-size: 11px;
+      color: #444;
+      margin-bottom: 8px;
+    }
+
+    footer a {
+      color: #555;
+      text-decoration: none;
+      font-size: 11px;
+      margin: 0 8px;
+    }
+
+    footer a:hover { color: var(--muted); }
+
+    /* ── ENTRANCE ANIMATIONS ── */
+    .fade-up {
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 0.7s ease forwards;
+    }
+
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .delay-1 { animation-delay: 0.1s; }
+    .delay-2 { animation-delay: 0.2s; }
+    .delay-3 { animation-delay: 0.35s; }
+    .delay-4 { animation-delay: 0.5s; }
+    .delay-5 { animation-delay: 0.65s; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">🔥 Mais de 1.400 vendedores já usam estes scripts</div>
+
+  <!-- HERO -->
+  <section class="hero fade-up delay-1">
+    <div class="eyebrow">Dossiê Anti-Vácuo</div>
+    <h1>Pare de perder vendas no WhatsApp após enviar <em>o preço.</em></h1>
+    <p class="subhead">
+      Copie e cole 5 scripts testados para recuperar clientes que visualizaram sua mensagem e sumiram.
+      <strong>Faça quem te deixou no vácuo ontem comprar hoje.</strong>
+    </p>
+  </section>
+
+  <!-- CHAT MOCK -->
+  <div class="chat-wrap fade-up delay-2">
+    <div class="chat-phone">
+      <div class="chat-header">
+        <div class="chat-avatar">👤</div>
+        <div class="chat-info">
+          <div class="chat-name">Cliente Potencial</div>
+          <div class="chat-status">online</div>
+        </div>
+        <span style="font-size:18px; color: var(--green);">📞</span>
+      </div>
+      <div class="chat-body">
+
+        <!-- Cliente pergunta -->
+        <div class="bubble bubble-left">
+          Qual o preço? 🤔
+          <div class="bubble-meta">
+            <span class="bubble-time">14:32</span>
+          </div>
+        </div>
+
+        <!-- Você responde -->
+        <div class="bubble bubble-right">
+          R$ 150 😊
+          <div class="bubble-meta">
+            <span class="bubble-time">14:33</span>
+            <span class="ticks blue">✓✓</span>
+          </div>
+        </div>
+
+        <!-- Silêncio -->
+        <div class="no-reply">— visualizado às 14:35 · sem resposta —</div>
+
+        <!-- Divisor -->
+        <div class="chat-divider">
+          <span>✨ VOCÊ USA O SCRIPT ANTI-VÁCUO</span>
+        </div>
+
+        <!-- Script enviado -->
+        <div class="bubble bubble-right bubble-script">
+          Ei, vi que você viu minha mensagem! Entendo que talvez tenha surgido uma dúvida. Posso te mandar um detalhe rápido que vai fazer total sentido? 🎯
+          <div class="bubble-meta">
+            <span class="bubble-time">15:10</span>
+            <span class="ticks blue">✓✓</span>
+          </div>
+        </div>
+
+        <!-- Cliente responde -->
+        <div class="bubble bubble-left bubble-response pix-bubble">
+          Pode mandar! Vou fazer o Pix! 💸
+          <div class="bubble-meta">
+            <span class="bubble-time">15:13</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PRICE + CTA -->
+  <div class="cta-section fade-up delay-3">
+    <div class="price-tag">
+      <span class="price-old">De R$ 97,00</span>
+      <span class="price-now">por apenas</span>
+      <span class="price-value">R$ 11,90</span>
+    </div>
+    <a href="https://pay.cakto.com.br/gqugv3f_874873" class="btn-cta" target="_blank" rel="noopener">
+      ⚡ QUERO OS SCRIPTS POR R$ 11,90
+    </a>
+    <p class="btn-sub">🔒 Pagamento 100% seguro · Acesso imediato</p>
+  </div>
+
+  <!-- SOCIAL PROOF -->
+  <div class="social-proof fade-up delay-3">
+    <div class="proof-bar">
+      <div class="proof-avatars">
+        <span>😊</span>
+        <span>🙂</span>
+        <span>😄</span>
+        <span>😃</span>
+      </div>
+      <p class="proof-text">
+        <strong>+1.400 vendedores</strong> já recuperaram clientes que estavam no vácuo com esses scripts.
+      </p>
+    </div>
+  </div>
+
+  <!-- BENEFITS -->
+  <section class="benefits fade-up delay-4">
+    <p class="section-label">O que você leva</p>
+    <ul class="benefit-list">
+      <li>
+        <span class="icon">✅</span>
+        Para quem vende produtos ou serviços — funciona em qualquer nicho
+      </li>
+      <li>
+        <span class="icon">✅</span>
+        5 Scripts prontos: é só copiar e colar no WhatsApp
+      </li>
+      <li>
+        <span class="icon">✅</span>
+        Pare de parecer desesperado ao cobrar resposta do cliente
+      </li>
+      <li>
+        <span class="icon">✅</span>
+        Acesso imediato no seu e-mail após o pagamento
+      </li>
+    </ul>
+  </section>
+
+  <!-- GUARANTEE -->
+  <div class="guarantee fade-up delay-4">
+    <span class="shield-icon">🛡️</span>
+    <h3>Risco Zero.</h3>
+    <p>7 dias de garantia incondicional. Se você não recuperar nem uma venda ou não gostar por qualquer motivo, devolvemos <strong style="color:var(--white)">100% do seu Pix.</strong> Sem perguntas.</p>
+  </div>
+
+  <!-- FINAL CTA -->
+  <div class="final-cta fade-up delay-5">
+    <a href="https://pay.cakto.com.br/gqugv3f_874873" class="btn-cta" target="_blank" rel="noopener">
+      ⚡ QUERO OS SCRIPTS POR R$ 11,90
+    </a>
+    <p class="btn-sub">Pare de perder vendas. Comece agora.</p>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>© 2025 Dossiê Anti-Vácuo · Todos os direitos reservados</p>
+    <div>
+      <a href="#">Política de Privacidade</a>
+      <a href="#">Termos de Uso</a>
+      <a href="#">Contato</a>
+    </div>
+  </footer>
+
+</body>
+</html>
